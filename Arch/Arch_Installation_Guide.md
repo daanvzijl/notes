@@ -310,6 +310,15 @@ add to the MODULES=() array: nvidia nvidia_modeset nvidia_uvm nvidia_drm
 
 
 ### 5.2 Bootloader Configuration & Enable System Services
+
+To allow booting into read-only Snapper snapshots from GRUB with a writable RAM overlay (compatible with Arch's default `systemd` initramfs):
+1. Edit `/etc/mkinitcpio.conf` and add `overlay` to `MODULES=()` (so `autodetect` includes it in the initramfs).
+2. Edit `/etc/default/grub-btrfs/config` and set:
+   ```bash
+   GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="systemd.volatile=overlay"
+   ```
+
+Then rebuild the initramfs, install GRUB, and enable core services:
 ```bash
 # Rebuild initramfs
 mkinitcpio -P
