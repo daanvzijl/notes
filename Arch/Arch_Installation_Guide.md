@@ -12,7 +12,7 @@ This guide provides step-by-step instructions for installing Arch Linux with a *
 4. [System Configuration (Chroot)](#4-system-configuration-chroot)
 5. [Consolidated System Package Installation](#5-consolidated-system-package-installation)
 6. [First Reboot & TTY Shell Login](#6-first-reboot--tty-shell-login)
-7. [Post-Reboot Setup (AUR Packages & Services)](#7-post-reboot-setup-aur-packages--services)
+7. [Post-Reboot Setup (AUR Packages, Services & Snapper)](#7-post-reboot-setup-aur-packages-services--snapper)
 8. [Dotfiles & Reference Configurations](#8-dotfiles--reference-configurations)
 9. [Optional: LAVD Scheduler](#9-optional-lavd-scheduler)
 10. [Optional: Gaming Tools](#10-optional-gaming-tools)
@@ -148,7 +148,18 @@ Chroot into the installed system:
 arch-chroot /mnt
 ```
 
-### 4.1 Locale & Keyboard
+### 4.1 Timezone & Clock
+Set the system timezone (replace `Europe/Amsterdam` with your timezone) and sync the hardware clock:
+
+```bash
+# Set timezone
+ln -sf /usr/share/zoneinfo/Europe/Amsterdam /etc/localtime
+
+# Generate /etc/adjtime and sync hardware clock
+hwclock --systohc
+```
+
+### 4.2 Locale & Keyboard
 Edit `/etc/locale.gen` and uncomment both `en_US.UTF-8 UTF-8` (system language) and `en_GB.UTF-8 UTF-8` (for EU-styled 24-hour clocks and `DD/MM/YY` date formatting), then generate locales:
 
 ```bash
@@ -165,7 +176,7 @@ echo "LC_TIME=en_GB.UTF-8" >> /etc/locale.conf
 echo "KEYMAP=us" > /etc/vconsole.conf
 ```
 
-### 4.2 Hostname & Users
+### 4.3 Hostname & Users
 ```bash
 # Set hostname (replace t15 with your desired hostname)
 echo "t15" > /etc/hostname
@@ -182,7 +193,7 @@ EDITOR=vim visudo
 ```
 *In `visudo`, uncomment `%wheel ALL=(ALL:ALL) ALL`.*
 
-### 4.3 Optimize Mirrors
+### 4.4 Optimize Mirrors
 Install `reflector` and generate an updated mirrorlist. **Be sure to edit the command and replace `Netherlands` with your own country** (e.g., `"United States"`, `"Germany"`, etc.):
 
 ```bash
@@ -274,7 +285,7 @@ Install graphics drivers if needed:
 
 ```bash
 # AMD (discrete or integrated)
-pacman -S mesa vulkan-radeon libva-mesa-driver
+pacman -S mesa vulkan-radeon
 
 # NVIDIA — Turing (RTX 20xx) and newer
 # Note: Hyprland has no official Nvidia support. Works for many, but expect more
@@ -317,6 +328,9 @@ systemctl enable \
     systemd-timesyncd.service \
     reflector.timer \
     power-profiles-daemon.service
+
+# Disable getty on tty1 to avoid conflicts with ly@tty1.service
+systemctl disable getty@tty1.service
 ```
 
 ---
@@ -385,7 +399,7 @@ paru -S wayfreeze-git wleave
 
 ### 7.4 Enable User Services
 ```bash
-systemctl --user enable --now \
+systemctl --user enable \
     hyprpaper.service \
     hyprpolkitagent.service \
     waybar.service \
@@ -438,7 +452,11 @@ First install:
 sudo pacman -Syu scx-scheds scx-tools
 ```
 
-Then create/edit the following file: `/etc/scx_loader/config.toml`
+Then create the config directory and edit `/etc/scx_loader/config.toml`:
+
+```bash
+sudo mkdir -p /etc/scx_loader
+```
 
 ```toml
 default_sched = "scx_lavd"
@@ -458,7 +476,7 @@ sudo systemctl enable --now scx_loader
 Requires the multilib repository enabled in `/etc/pacman.conf` (uncomment the `[multilib]` section and the `Include` line beneath it, then `sudo pacman -Syu`) — needed for `steam`, `lib32-gamemode`, and `lib32-mangohud`.
 
 ```bash
-pacman -S steam gamemode lib32-gamemode mangohud lib32-mangohud
+sudo pacman -S steam gamemode lib32-gamemode mangohud lib32-mangohud
 ```
 
 Add yourself to the gamemode group (required for gamemode to work):
