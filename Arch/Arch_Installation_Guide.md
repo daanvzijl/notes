@@ -268,6 +268,8 @@ pacman -Syu \
     gnome-keyring \
     gnome-themes-extra \
     cmake \
+    meson \
+    cpio \
     noto-fonts \
     noto-fonts-cjk \
     noto-fonts-emoji \
