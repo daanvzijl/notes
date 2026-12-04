@@ -47,13 +47,13 @@ timedatectl set-ntp true
 
 ### 2.1 Create Partitions
 Using `cfdisk` or `fdisk`:
-- Partition 1: **EFI System Partition** (512 MB, type `EFI System`)
+- Partition 1: **EFI System Partition** (2 GB, type `EFI System`)
 - Partition 2: **Linux Filesystem** (Remaining space, type `Linux filesystem`)
 
 ```bash
 fdisk /dev/nvme0n1
 ```
-*Partition Table layout: GPT (`g`), 1st partition `+512M` (type EFI), 2nd partition rest of disk (type Linux filesystem).*
+*Partition Table layout: GPT (`g`), 1st partition `+2G` (type EFI), 2nd partition rest of disk (type Linux filesystem).*
 
 ### 2.2 Format Partitions
 ```bash
@@ -229,6 +229,7 @@ pacman -Syu \
     acpid \
     snapper \
     grub-btrfs \
+    sbctl \
     inotify-tools \
     rtkit \
     snap-pac \
@@ -323,8 +324,8 @@ Then rebuild the initramfs, install GRUB, and enable core services:
 # Rebuild initramfs
 mkinitcpio -P
 
-# Install GRUB for EFI
-grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --recheck
+# Install GRUB for EFI (Secure Boot ready)
+grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --modules="tpm" --disable-shim-lock --recheck
 
 # Generate GRUB configuration
 grub-mkconfig -o /boot/grub/grub.cfg
@@ -426,6 +427,27 @@ hyprpm update
 
 ### 7.6 Snapper Configuration
 You may want to inspect your Snapper configuration (`/etc/snapper/configs/root`) to review snapshot retention settings according to your needs.
+
+### 7.7 Secure Boot Setup (`sbctl`)
+Before enrolling keys, reboot into your UEFI/BIOS settings and put **Secure Boot** into **Setup Mode** (clear/reset factory Secure Boot keys).
+
+Then create, enroll, and sign your bootloader and kernel:
+```bash
+# Generate custom Secure Boot keys
+sudo sbctl create-keys
+
+# Enroll your keys alongside Microsoft keys (keeps GPU/firmware option ROMs working)
+sudo sbctl enroll-keys -m
+
+# Sign GRUB and the Zen kernel (-s saves paths for automatic re-signing on updates)
+sudo sbctl sign -s /efi/EFI/GRUB/grubx64.efi
+sudo sbctl sign -s /boot/vmlinuz-linux-zen
+
+# Verify signing status
+sudo sbctl verify
+```
+
+> **Note**: `sbctl`'s pacman hook automatically re-signs `/boot/vmlinuz-linux-zen` on every kernel update (before `snap-pac` takes its post-update snapshot), so your Snapper snapshots stay bootable with Secure Boot enabled. Re-enable Secure Boot in UEFI/BIOS on your next reboot.
 
 ---
 
