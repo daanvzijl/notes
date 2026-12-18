@@ -1,0 +1,39 @@
+shell = "zsh"
+
+# Completions (fpath entries must come before compinit)
+[plugins.kubectx-completion]
+github = "ahmetb/kubectx"
+dir = "completion"
+apply = ["fpath"]
+
+[plugins.omz-terraform-completion]
+github = "ohmyzsh/ohmyzsh"
+dir = "plugins/terraform"
+apply = ["fpath"]
+
+# Core utilities & completion init
+[plugins.zsh-utils]
+github = "belak/zsh-utils"
+use = [
+  "completion/completion.plugin.zsh",
+  "editor/editor.plugin.zsh",
+  "history/history.plugin.zsh",
+  "utility/utility.plugin.zsh",
+]
+
+# Oh My Zsh plugins
+[plugins.oh-my-zsh]
+github = "ohmyzsh/ohmyzsh"
+dir = "plugins"
+use = [
+  "git/git.plugin.zsh",
+  "terraform/terraform.plugin.zsh",
+  "systemd/systemd.plugin.zsh",
+]
+
+# Interactive UX plugins (order: autosuggestions -> syntax-highlighting)
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+
+[plugins.zsh-syntax-highlighting]
+github = "zsh-users/zsh-syntax-highlighting"

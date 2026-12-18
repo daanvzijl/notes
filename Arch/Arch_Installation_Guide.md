@@ -16,6 +16,7 @@ This guide provides step-by-step instructions for installing Arch Linux with a *
 8. [Dotfiles & Reference Configurations](#8-dotfiles--reference-configurations)
 9. [Optional: LAVD Scheduler](#9-optional-lavd-scheduler)
 10. [Optional: Gaming Tools](#10-optional-gaming-tools)
+11. [Optional: Zsh, Sheldon, Starship & Mise](#11-optional-zsh-sheldon-starship--mise)
 
 ---
 
@@ -462,6 +463,9 @@ sudo sbctl verify
 - **Hyprpaper**: [`files/hypr/hyprpaper.conf`](./files/hypr/hyprpaper.conf)
 - **Waybar**: [`files/waybar/config.jsonc`](./files/waybar/config.jsonc) & [`files/waybar/style.css`](./files/waybar/style.css)
 - **Mako**: [`files/mako/config`](./files/mako/config)
+- **Zsh**: [`files/zsh/.zshrc`](./files/zsh/.zshrc) *(placed in `~/`)*
+- **Sheldon**: [`files/sheldon/plugins.toml`](./files/sheldon/plugins.toml)
+- **Mise**: [`files/mise/config.toml`](./files/mise/config.toml)
 
 ### 8.2 Custom Keybindings & Input Adjustments
 
@@ -520,3 +524,31 @@ sudo usermod -aG gamemode daan
 ```
 
 Reboot or re-login for the group change to take effect.
+
+## 11. Optional: Zsh, Sheldon, Starship & Mise
+
+Install Zsh, [Sheldon](https://sheldon.cli.rs/) (Zsh plugin manager), Starship, `fzf` (fuzzy history/file search), and `mise` (dev tool version manager):
+
+```bash
+sudo pacman -S zsh sheldon starship fzf mise
+```
+
+Copy [`files/zsh/.zshrc`](./files/zsh/.zshrc) to `~/.zshrc` and [`files/sheldon/plugins.toml`](./files/sheldon/plugins.toml) to `~/.config/sheldon/plugins.toml`, then set Zsh as your default login shell:
+
+```bash
+chsh -s /usr/bin/zsh
+```
+
+Re-login (or run `zsh`) to let Sheldon download the plugins and generate its lockfile. Optional tool integrations (`sheldon`, `fzf`, `kubectl`, `helm`, `mise`, `starship`) are guarded in `.zshrc` so the shell starts cleanly even if you don't have them installed yet.
+
+To update Sheldon plugins later, run:
+
+```bash
+sheldon lock --update
+```
+
+To restore your global `mise` tools, copy [`files/mise/config.toml`](./files/mise/config.toml) to `~/.config/mise/config.toml` and run:
+
+```bash
+mise install
+```
